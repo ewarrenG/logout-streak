@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logout Streak Tracker — Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Logout Streak Tracker</h1>
+          <div class="sync-row">
+            <span class="sync-pill">Chrome Sync Active</span>
+            <span class="privacy-note">100% local &amp; synced via your Chrome profile &middot; Cookie values are never read</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="share-card-btn" class="btn btn-primary" type="button">Download Streak Card (PNG)</button>
+        <button id="celebrate-btn" class="btn btn-secondary" type="button">Celebrate!</button>
+      </div>
+    </header>
+
+    <section class="hero-grid" aria-label="Overview stats">
+      <div class="stat-card stat-xp">
+        <span class="stat-label">Focus Level</span>
+        <strong id="hero-level" class="stat-value">Lvl 1 &middot; Apprentice</strong>
+        <div class="xp-track"><div id="hero-xp-fill" class="xp-fill" style="width: 0%"></div></div>
+        <span id="hero-xp-sub" class="stat-sub">0 / 100 XP</span>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-label">Active Streaks</span>
+        <strong id="hero-active" class="stat-value">0 / 0</strong>
+        <span id="hero-active-sub" class="stat-sub">Syncing...</span>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-label">Longest Active Streak</span>
+        <strong id="hero-top" class="stat-value">—</strong>
+        <span id="hero-top-sub" class="stat-sub">No active streak yet</span>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-label">Trophies Unlocked</span>
+        <strong id="hero-trophies" class="stat-value">0 / 8</strong>
+        <span id="hero-trophies-sub" class="stat-sub">Keep going to unlock more</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>Tracked Sites</h2>
+        <span class="section-hint">Click any site card's button to toggle status, or open the extension popup to add/edit sites.</span>
+      </div>
+      <div id="sites-grid" class="sites-grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>Trophy Shelf</h2>
+        <span id="trophy-shelf-sub" class="section-hint">0 of 8 unlocked</span>
+      </div>
+      <div id="trophies-grid" class="trophies-grid"></div>
+    </section>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
