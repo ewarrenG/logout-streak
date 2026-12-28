@@ -15,12 +15,15 @@ const SPEEDBUMP_SNOOZE_MS = 15 * 60 * 1000;
 
 const MILESTONE_HOURS = [24, 72, 168, 336, 720]; // 1d, 3d, 7d, 14d, 30d
 
+const VALID_THEMES = new Set(['win95', 'gameboy', 'crt', 'modern']);
+
 const DEFAULT_SETTINGS = {
   notifyMilestones: true,
   notifyStreakEnded: true,
   dailyDigestEnabled: false,
   dailyDigestTime: '20:00',
-  speedBumpEnabled: true
+  speedBumpEnabled: true,
+  theme: 'win95'
 };
 
 const AUTH_COOKIE_HINT_RE = /(session|sess|token|auth|login|logged|sid|li_at|c_user|jwt|sso|user_id|uid|espn_s2|idn)/i;
@@ -638,85 +641,216 @@ function injectSpeedBumpOverlay(payload) {
   const HOST_ID = 'logout-streak-speedbump-host';
   if (document.getElementById(HOST_ID)) return;
 
+  const theme = payload.theme || 'win95';
   const host = document.createElement('div');
   host.id = HOST_ID;
   host.style.cssText = 'all: initial; position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 2147483647;';
   const shadow = host.attachShadow({ mode: 'open' });
 
+  const themeCss = {
+    win95: `
+      .card {
+        font-family: "MS Sans Serif", Tahoma, Geneva, Verdana, sans-serif;
+        display: flex;
+        flex-direction: column;
+        background: #c0c0c0;
+        color: #000000;
+        border-top: 2px solid #ffffff;
+        border-left: 2px solid #ffffff;
+        border-right: 2px solid #404040;
+        border-bottom: 2px solid #404040;
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+        max-width: min(520px, calc(100vw - 24px));
+        animation: slideIn 0.2s ease-out;
+      }
+      .titlebar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 8px;
+        background: linear-gradient(90deg, #000080, #1084d0);
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      .body {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+      }
+      .dot {
+        width: 12px; height: 12px;
+        background: #008000;
+        border: 2px inset #ffffff;
+        flex-shrink: 0;
+      }
+      .copy { font-size: 12.5px; line-height: 1.35; }
+      .copy strong { color: #000080; font-weight: 700; }
+      .sub { display: block; font-size: 11px; color: #333333; margin-top: 2px; }
+      .actions { display: flex; gap: 7px; flex-shrink: 0; }
+      button {
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 5px 11px;
+        background: #c0c0c0;
+        color: #000000;
+        border-top: 2px solid #ffffff;
+        border-left: 2px solid #ffffff;
+        border-right: 2px solid #404040;
+        border-bottom: 2px solid #404040;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      button:active {
+        border-top: 2px solid #404040;
+        border-left: 2px solid #404040;
+        border-right: 2px solid #ffffff;
+        border-bottom: 2px solid #ffffff;
+      }
+      .keep { outline: 1px dotted #000000; outline-offset: -4px; }
+    `,
+    gameboy: `
+      .card {
+        font-family: ui-monospace, "Courier New", Courier, monospace;
+        display: flex;
+        flex-direction: column;
+        background: #9bbc0f;
+        color: #0f380f;
+        border: 3px solid #0f380f;
+        box-shadow: 4px 4px 0 #0f380f;
+        max-width: min(520px, calc(100vw - 24px));
+        animation: slideIn 0.2s ease-out;
+      }
+      .titlebar {
+        padding: 4px 10px;
+        background: #0f380f;
+        color: #9bbc0f;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .body { display: flex; align-items: center; gap: 12px; padding: 11px 13px; }
+      .dot { width: 10px; height: 10px; background: #0f380f; flex-shrink: 0; }
+      .copy { font-size: 12.5px; line-height: 1.35; }
+      .copy strong { font-weight: 800; text-decoration: underline; }
+      .sub { display: block; font-size: 11px; color: #306230; margin-top: 2px; }
+      .actions { display: flex; gap: 7px; flex-shrink: 0; }
+      button {
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 5px 10px;
+        border: 2px solid #0f380f;
+        cursor: pointer;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .keep { background: #0f380f; color: #9bbc0f; }
+      .cont { background: #8bac0f; color: #0f380f; }
+    `,
+    crt: `
+      .card {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        display: flex;
+        flex-direction: column;
+        background: rgba(6, 13, 8, 0.96);
+        color: #33ff66;
+        border: 1px solid #33ff66;
+        box-shadow: 0 0 22px rgba(51, 255, 102, 0.25);
+        max-width: min(540px, calc(100vw - 24px));
+        animation: slideIn 0.2s ease-out;
+      }
+      .titlebar {
+        padding: 4px 10px;
+        background: rgba(51, 255, 102, 0.14);
+        border-bottom: 1px solid rgba(51, 255, 102, 0.4);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+      }
+      .body { display: flex; align-items: center; gap: 12px; padding: 11px 13px; }
+      .dot { width: 8px; height: 8px; background: #33ff66; box-shadow: 0 0 8px #33ff66; flex-shrink: 0; }
+      .copy { font-size: 12.5px; line-height: 1.35; }
+      .copy strong { color: #a7f3d0; font-weight: 700; }
+      .sub { display: block; font-size: 11px; color: #16a34a; margin-top: 2px; }
+      .actions { display: flex; gap: 7px; flex-shrink: 0; }
+      button {
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 5px 10px;
+        border: 1px solid #33ff66;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .keep { background: #33ff66; color: #060d08; }
+      .cont { background: transparent; color: #33ff66; }
+    `,
+    modern: `
+      .card {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        display: flex;
+        flex-direction: column;
+        border-radius: 14px;
+        background: rgba(11, 17, 32, 0.94);
+        color: #f8fafc;
+        border: 1px solid rgba(16, 185, 129, 0.45);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(10px);
+        max-width: min(560px, calc(100vw - 24px));
+        animation: slideIn 0.24s ease-out;
+      }
+      .titlebar { display: none; }
+      .body { display: flex; align-items: center; gap: 14px; padding: 11px 14px; }
+      .dot {
+        width: 10px; height: 10px; border-radius: 50%;
+        background: #10b981;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+        flex-shrink: 0;
+      }
+      .copy { font-size: 13px; line-height: 1.35; }
+      .copy strong { color: #34d399; font-weight: 700; }
+      .sub { display: block; font-size: 11.5px; color: #94a3b8; margin-top: 1px; }
+      .actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+      button {
+        font-family: inherit; font-size: 12px; font-weight: 600;
+        padding: 6px 11px; border-radius: 8px; border: 1px solid transparent;
+        cursor: pointer; white-space: nowrap;
+      }
+      .keep { background: #10b981; color: #022c22; }
+      .keep:hover { background: #34d399; }
+      .cont { background: rgba(255, 255, 255, 0.08); color: #cbd5e1; border-color: rgba(255, 255, 255, 0.14); }
+      .cont:hover { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+    `
+  };
+
   const style = document.createElement('style');
   style.textContent = `
-    .card {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 11px 14px;
-      border-radius: 14px;
-      background: rgba(11, 17, 32, 0.94);
-      color: #f8fafc;
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(10px);
-      max-width: min(560px, calc(100vw - 24px));
-      animation: slideIn 0.24s ease-out;
-    }
     @keyframes slideIn {
       from { opacity: 0; transform: translateY(-10px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
-      flex-shrink: 0;
-    }
-    .copy {
-      font-size: 13px;
-      line-height: 1.35;
-    }
-    .copy strong {
-      color: #34d399;
-      font-weight: 700;
-    }
-    .sub {
-      display: block;
-      font-size: 11.5px;
-      color: #94a3b8;
-      margin-top: 1px;
-    }
-    .actions {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-shrink: 0;
-    }
-    button {
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 11px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .keep {
-      background: #10b981;
-      color: #022c22;
-    }
-    .keep:hover { background: #34d399; }
-    .cont {
-      background: rgba(255, 255, 255, 0.08);
-      color: #cbd5e1;
-      border-color: rgba(255, 255, 255, 0.14);
-    }
-    .cont:hover { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+    ${themeCss[theme] || themeCss.win95}
   `;
 
   const card = document.createElement('div');
   card.className = 'card';
+
+  const titlebar = document.createElement('div');
+  titlebar.className = 'titlebar';
+  titlebar.textContent =
+    theme === 'crt'
+      ? '> STREAK_GUARD.EXE // ACTIVE'
+      : theme === 'gameboy'
+        ? 'STREAK ALERT!'
+        : 'Logout Streak Tracker — Warning';
+
+  const body = document.createElement('div');
+  body.className = 'body';
 
   const dot = document.createElement('span');
   dot.className = 'dot';
@@ -755,7 +889,8 @@ function injectSpeedBumpOverlay(payload) {
   });
 
   actions.append(keepBtn, contBtn);
-  card.append(dot, copy, actions);
+  body.append(dot, copy, actions);
+  card.append(titlebar, body);
   shadow.append(style, card);
   document.documentElement.appendChild(host);
 }
@@ -797,7 +932,7 @@ async function maybeInjectSpeedBump(tabId, rawUrl) {
     await chrome.scripting.executeScript({
       target: { tabId },
       func: injectSpeedBumpOverlay,
-      args: [{ siteId: matched.id, label: matched.label, streakText }]
+      args: [{ siteId: matched.id, label: matched.label, streakText, theme: settings.theme || 'win95' }]
     });
   } catch (err) {
     console.warn('Speed-bump injection skipped:', err?.message || err);
@@ -1250,7 +1385,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
               speedBumpEnabled:
                 typeof message.settings?.speedBumpEnabled === 'boolean'
                   ? message.settings.speedBumpEnabled
-                  : current.speedBumpEnabled
+                  : current.speedBumpEnabled,
+              theme: VALID_THEMES.has(message.settings?.theme)
+                ? message.settings.theme
+                : current.theme
             };
             await writeSyncedKey(STORAGE_KEY_SETTINGS, merged);
             return merged;
@@ -1319,7 +1457,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                 speedBumpEnabled:
                   typeof message.settings.speedBumpEnabled === 'boolean'
                     ? message.settings.speedBumpEnabled
-                    : current.speedBumpEnabled
+                    : current.speedBumpEnabled,
+                theme: VALID_THEMES.has(message.settings.theme)
+                  ? message.settings.theme
+                  : current.theme
               };
               await writeSyncedKey(STORAGE_KEY_SETTINGS, merged);
             }

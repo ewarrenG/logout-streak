@@ -163,6 +163,7 @@ const settingsDialog = document.getElementById('settings-dialog');
 const openSettingsBtn = document.getElementById('open-settings-btn');
 const closeSettingsBtn = document.getElementById('close-settings-btn');
 const doneSettingsBtn = document.getElementById('done-settings-btn');
+const themeOptionBtns = document.querySelectorAll('[data-theme-choice]');
 const settingSpeedBumpEl = document.getElementById('setting-speed-bump');
 const settingMilestonesEl = document.getElementById('setting-milestones');
 const settingStreakEndedEl = document.getElementById('setting-streak-ended');
@@ -180,8 +181,25 @@ let currentSettings = {
   notifyStreakEnded: true,
   dailyDigestEnabled: false,
   dailyDigestTime: '20:00',
-  speedBumpEnabled: true
+  speedBumpEnabled: true,
+  theme: 'win95'
 };
+
+function applyTheme(theme) {
+  const active = ['win95', 'gameboy', 'crt', 'modern'].includes(theme) ? theme : 'win95';
+  document.documentElement.dataset.theme = active;
+  try {
+    localStorage.setItem('lst_theme', active);
+  } catch {}
+  for (const btn of themeOptionBtns) {
+    btn.classList.toggle('active', btn.dataset.themeChoice === active);
+  }
+}
+
+try {
+  const cachedTheme = localStorage.getItem('lst_theme');
+  if (cachedTheme) applyTheme(cachedTheme);
+} catch {}
 let activeDetectSession = null;
 let activeTabInfo = null;
 
@@ -1411,6 +1429,7 @@ siteForm.addEventListener('submit', async (event) => {
 
 // Settings & Backup
 function openSettingsModal() {
+  applyTheme(currentSettings.theme || 'win95');
   settingSpeedBumpEl.checked = currentSettings.speedBumpEnabled !== false;
   settingMilestonesEl.checked = Boolean(currentSettings.notifyMilestones);
   settingStreakEndedEl.checked = Boolean(currentSettings.notifyStreakEnded);
@@ -1436,6 +1455,19 @@ async function handleSettingsChange() {
         dailyDigestEnabled: settingDailyDigestEl.checked,
         dailyDigestTime: settingDigestTimeEl.value || '20:00'
       }
+    });
+    currentSettings = res.settings;
+  } catch (err) {
+    showToast(err.message);
+  }
+}
+
+async function handleThemeSelect(theme) {
+  applyTheme(theme);
+  try {
+    const res = await sendBgMessage({
+      type: 'UPDATE_SETTINGS',
+      settings: { theme }
     });
     currentSettings = res.settings;
   } catch (err) {
@@ -1549,6 +1581,10 @@ openDashboardBtn.addEventListener('click', () => {
   chrome.tabs.create({ url: chrome.runtime.getURL('dashboard.html') });
 });
 
+for (const btn of themeOptionBtns) {
+  btn.addEventListener('click', () => handleThemeSelect(btn.dataset.themeChoice));
+}
+
 openSettingsBtn.addEventListener('click', openSettingsModal);
 closeSettingsBtn.addEventListener('click', closeSettingsModal);
 doneSettingsBtn.addEventListener('click', closeSettingsModal);
@@ -1577,7 +1613,10 @@ settingsDialog.addEventListener('click', (event) => {
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName === 'sync' || areaName === 'local') {
     if (changes.sites?.newValue) renderSites(changes.sites.newValue);
-    if (changes.settings?.newValue) currentSettings = changes.settings.newValue;
+    if (changes.settings?.newValue) {
+      currentSettings = changes.settings.newValue;
+      applyTheme(currentSettings.theme || 'win95');
+    }
   }
   if (areaName === 'local' && 'detectSession' in changes) {
     activeDetectSession = changes.detectSession.newValue || null;
@@ -1632,12 +1671,18 @@ async function init() {
 
   try {
     const res = await sendBgMessage({ type: 'SYNC_ALL' });
-    if (res.settings) currentSettings = res.settings;
+    if (res.settings) {
+      currentSettings = res.settings;
+      applyTheme(currentSettings.theme || 'win95');
+    }
     activeDetectSession = res.detectSession || null;
     renderSites(res.sites);
   } catch (err) {
     const data = await chrome.storage.local.get(['sites', 'settings', 'detectSession']);
-    if (data.settings) currentSettings = data.settings;
+    if (data.settings) {
+      currentSettings = data.settings;
+      applyTheme(currentSettings.theme || 'win95');
+    }
     activeDetectSession = data.detectSession || null;
     renderSites(Array.isArray(data.sites) ? data.sites : []);
     showToast(err.message || 'Could not sync with background worker.');

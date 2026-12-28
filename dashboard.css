@@ -546,3 +546,271 @@ body {
   font-size: 11.5px;
   color: var(--text-muted);
 }
+
+.theme-select {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   RETRO THEMES: Win95, Game Boy, CRT Terminal
+   ========================================================================== */
+
+/* --- Win95 Classic OS Theme --- */
+:root[data-theme="win95"] {
+  color-scheme: light;
+  --bg: #008080;
+  --surface: #c0c0c0;
+  --surface-hover: #d4d0c8;
+  --border: #808080;
+  --text: #000000;
+  --text-muted: #222222;
+  --text-subtle: #444444;
+  --accent: #000080;
+  --accent-hover: #1084d0;
+  --accent-text: #ffffff;
+  --green-bg: #d9f2d9;
+  --green-text: #005a00;
+  --green-border: #008000;
+  --amber-bg: #fff5cc;
+  --amber-text: #7a4b00;
+  --amber-border: #b45309;
+  --radius: 0px;
+  --radius-sm: 0px;
+  --shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme="win95"] body {
+  font-family: "MS Sans Serif", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+:root[data-theme="win95"] .topbar {
+  background: linear-gradient(90deg, #000080, #1084d0);
+  color: #ffffff;
+  padding: 12px 16px;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  box-shadow: var(--shadow);
+}
+
+:root[data-theme="win95"] .privacy-note {
+  color: #dbeafe;
+}
+
+:root[data-theme="win95"] .brand-icon {
+  background: #c0c0c0;
+  color: #000080;
+  border-radius: 0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+}
+
+:root[data-theme="win95"] .section-header h2 {
+  color: #ffffff;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="win95"] .section-hint {
+  color: #e2f5f5;
+}
+
+:root[data-theme="win95"] .stat-card,
+:root[data-theme="win95"] .site-card,
+:root[data-theme="win95"] .trophy-card,
+:root[data-theme="win95"] .btn,
+:root[data-theme="win95"] .theme-select {
+  background: #c0c0c0;
+  color: #000000;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+}
+
+:root[data-theme="win95"] .btn-primary {
+  outline: 1px dotted #000000;
+  outline-offset: -4px;
+}
+
+:root[data-theme="win95"] .stats-box,
+:root[data-theme="win95"] .xp-track,
+:root[data-theme="win95"] .goal-track {
+  background: #ffffff;
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+}
+
+:root[data-theme="win95"] .xp-fill,
+:root[data-theme="win95"] .goal-fill {
+  background: repeating-linear-gradient(90deg, #000080 0 10px, #ffffff 10px 12px);
+}
+
+:root[data-theme="win95"] .day-dot {
+  border-radius: 0;
+  background: #808080;
+}
+
+:root[data-theme="win95"] .day-dot.clean {
+  background: #008000;
+}
+
+:root[data-theme="win95"] .status-badge,
+:root[data-theme="win95"] .sync-pill,
+:root[data-theme="win95"] .mode-chip,
+:root[data-theme="win95"] .rank-pill,
+:root[data-theme="win95"] .nopeek-pill {
+  border-radius: 0;
+}
+
+/* --- Game Boy 8-Bit LCD Theme --- */
+:root[data-theme="gameboy"] {
+  color-scheme: light;
+  --bg: #9bbc0f;
+  --surface: #8bac0f;
+  --surface-hover: #9bbc0f;
+  --border: #0f380f;
+  --text: #0f380f;
+  --text-muted: #306230;
+  --text-subtle: #306230;
+  --accent: #0f380f;
+  --accent-hover: #306230;
+  --accent-text: #9bbc0f;
+  --green-bg: #9bbc0f;
+  --green-text: #0f380f;
+  --green-border: #0f380f;
+  --amber-bg: #306230;
+  --amber-text: #9bbc0f;
+  --amber-border: #0f380f;
+  --radius: 2px;
+  --radius-sm: 2px;
+  --shadow: 4px 4px 0 #0f380f;
+}
+
+:root[data-theme="gameboy"] body {
+  font-family: ui-monospace, "Courier New", Courier, monospace;
+}
+
+:root[data-theme="gameboy"] .topbar {
+  background: #0f380f;
+  color: #9bbc0f;
+  padding: 14px 18px;
+  border: 3px solid #0f380f;
+  box-shadow: 4px 4px 0 #306230;
+}
+
+:root[data-theme="gameboy"] .privacy-note {
+  color: #8bac0f;
+}
+
+:root[data-theme="gameboy"] .brand-icon,
+:root[data-theme="gameboy"] .topbar .btn-primary {
+  background: #9bbc0f;
+  color: #0f380f;
+  border-radius: 2px;
+}
+
+:root[data-theme="gameboy"] .stat-card,
+:root[data-theme="gameboy"] .site-card,
+:root[data-theme="gameboy"] .trophy-card,
+:root[data-theme="gameboy"] .btn,
+:root[data-theme="gameboy"] .theme-select {
+  border: 2px solid #0f380f;
+}
+
+:root[data-theme="gameboy"] .xp-track,
+:root[data-theme="gameboy"] .goal-track {
+  background: #9bbc0f;
+  border: 2px solid #0f380f;
+  height: 10px;
+}
+
+:root[data-theme="gameboy"] .xp-fill,
+:root[data-theme="gameboy"] .goal-fill,
+:root[data-theme="gameboy"] .day-dot.clean {
+  background: #0f380f;
+}
+
+:root[data-theme="gameboy"] .day-dot {
+  background: #306230;
+  opacity: 0.35;
+}
+
+:root[data-theme="gameboy"] .day-dot.clean {
+  opacity: 1;
+}
+
+/* --- Retro CRT Terminal Theme --- */
+:root[data-theme="crt"] {
+  color-scheme: dark;
+  --bg: #050b07;
+  --surface: #09140d;
+  --surface-hover: #0e2216;
+  --border: #1b5e34;
+  --text: #33ff66;
+  --text-muted: #1ec94d;
+  --text-subtle: #15803d;
+  --accent: #33ff66;
+  --accent-hover: #6eff94;
+  --accent-text: #041108;
+  --green-bg: rgba(51, 255, 102, 0.12);
+  --green-text: #33ff66;
+  --green-border: #33ff66;
+  --amber-bg: rgba(250, 204, 21, 0.1);
+  --amber-text: #facc15;
+  --amber-border: #ca8a04;
+  --radius: 2px;
+  --radius-sm: 2px;
+  --shadow: 0 0 18px rgba(51, 255, 102, 0.08);
+}
+
+:root[data-theme="crt"] body {
+  font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+}
+
+:root[data-theme="crt"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.18) 0px,
+    rgba(0, 0, 0, 0.18) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+:root[data-theme="crt"] .brand-icon {
+  background: transparent;
+  color: #33ff66;
+  border: 1px solid #33ff66;
+  box-shadow: 0 0 10px rgba(51, 255, 102, 0.35);
+}
+
+:root[data-theme="crt"] .brand h1,
+:root[data-theme="crt"] .stat-value,
+:root[data-theme="crt"] .streak-timer {
+  text-shadow: 0 0 8px rgba(51, 255, 102, 0.45);
+}
+
+:root[data-theme="crt"] .xp-fill,
+:root[data-theme="crt"] .goal-fill,
+:root[data-theme="crt"] .day-dot.clean {
+  background: #33ff66;
+  box-shadow: 0 0 8px rgba(51, 255, 102, 0.55);
+}

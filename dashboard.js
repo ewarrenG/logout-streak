@@ -47,10 +47,27 @@ const heroTrophiesSubEl = document.getElementById('hero-trophies-sub');
 const sitesGridEl = document.getElementById('sites-grid');
 const trophiesGridEl = document.getElementById('trophies-grid');
 const trophyShelfSubEl = document.getElementById('trophy-shelf-sub');
+const themeSelectEl = document.getElementById('theme-select');
 const shareCardBtn = document.getElementById('share-card-btn');
 const celebrateBtn = document.getElementById('celebrate-btn');
 
 let currentSites = [];
+let currentTheme = 'win95';
+
+function applyTheme(theme) {
+  const active = ['win95', 'gameboy', 'crt', 'modern'].includes(theme) ? theme : 'win95';
+  currentTheme = active;
+  document.documentElement.dataset.theme = active;
+  if (themeSelectEl) themeSelectEl.value = active;
+  try {
+    localStorage.setItem('lst_theme', active);
+  } catch {}
+}
+
+try {
+  const cachedTheme = localStorage.getItem('lst_theme');
+  if (cachedTheme) applyTheme(cachedTheme);
+} catch {}
 
 function formatLiveDuration(ms) {
   const totalSeconds = Math.floor(Math.max(0, ms) / 1000);
@@ -238,31 +255,31 @@ function downloadShareableStreakCard() {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  // Dark emerald gradient background
+  const palettes = {
+    win95: { bg1: '#008080', bg2: '#006666', accent: '#ffffff', title: '#ffffff', sub: '#e2f5f5', cardBg: '#c0c0c0', cardBorder: '#ffffff', cardText: '#000000', cardSub: '#333333', timer: '#000080', font: '"MS Sans Serif", Tahoma, sans-serif' },
+    gameboy: { bg1: '#9bbc0f', bg2: '#8bac0f', accent: '#0f380f', title: '#0f380f', sub: '#306230', cardBg: '#9bbc0f', cardBorder: '#0f380f', cardText: '#0f380f', cardSub: '#306230', timer: '#0f380f', font: 'ui-monospace, "Courier New", monospace' },
+    crt: { bg1: '#050b07', bg2: '#09140d', accent: '#33ff66', title: '#33ff66', sub: '#1ec94d', cardBg: '#09140d', cardBorder: '#33ff66', cardText: '#33ff66', cardSub: '#1ec94d', timer: '#33ff66', font: 'ui-monospace, Menlo, monospace' },
+    modern: { bg1: '#07111f', bg2: '#052e23', accent: '#34d399', title: '#f8fafc', sub: '#94a3b8', cardBg: 'rgba(15, 23, 42, 0.78)', cardBorder: 'rgba(52, 211, 153, 0.35)', cardText: '#f8fafc', cardSub: '#94a3b8', timer: '#34d399', font: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }
+  };
+  const pal = palettes[currentTheme] || palettes.win95;
+
   const grad = ctx.createLinearGradient(0, 0, 1200, 630);
-  grad.addColorStop(0, '#07111f');
-  grad.addColorStop(1, '#052e23');
+  grad.addColorStop(0, pal.bg1);
+  grad.addColorStop(1, pal.bg2);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1200, 630);
 
-  // Subtle decorative glow
-  const glow = ctx.createRadialGradient(980, 120, 20, 980, 120, 420);
-  glow.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
-  glow.addColorStop(1, 'rgba(16, 185, 129, 0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, 1200, 630);
-
   // Header
-  ctx.fillStyle = '#34d399';
-  ctx.font = '700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.fillStyle = pal.accent;
+  ctx.font = `700 22px ${pal.font}`;
   ctx.fillText('LOGOUT STREAK TRACKER', 72, 86);
 
-  ctx.fillStyle = '#f8fafc';
-  ctx.font = '800 54px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.fillStyle = pal.title;
+  ctx.font = `800 54px ${pal.font}`;
   ctx.fillText(`Lvl ${g.level} · ${g.title}`, 72, 152);
 
-  ctx.fillStyle = '#94a3b8';
-  ctx.font = '500 24px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.fillStyle = pal.sub;
+  ctx.font = `500 24px ${pal.font}`;
   ctx.fillText(
     `${g.activeSites} of ${currentSites.length} active streaks  ·  ${g.totalXp} XP  ·  ${g.unlockedCount}/${g.trophies.length} trophies`,
     72,
@@ -281,10 +298,10 @@ function downloadShareableStreakCard() {
   const gap = 33;
 
   if (active.length === 0) {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.fillStyle = pal.cardBg;
     ctx.fillRect(72, cardY, 1056, cardH);
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = '600 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.fillStyle = pal.cardText;
+    ctx.font = `600 28px ${pal.font}`;
     ctx.fillText('Log out of a tracked app to start your next streak!', 110, cardY + 135);
   } else {
     active.forEach((site, idx) => {
@@ -292,34 +309,34 @@ function downloadShareableStreakCard() {
       const ms = Math.max(0, now - site.streakStart);
       const rank = getRankForDuration(ms);
 
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-      ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
-      ctx.lineWidth = 2;
+      ctx.fillStyle = pal.cardBg;
+      ctx.strokeStyle = pal.cardBorder;
+      ctx.lineWidth = currentTheme === 'gameboy' ? 4 : 2;
       ctx.beginPath();
-      ctx.roundRect(x, cardY, cardW, cardH, 20);
+      ctx.roundRect(x, cardY, cardW, cardH, currentTheme === 'modern' ? 20 : 0);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = '700 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillStyle = pal.cardText;
+      ctx.font = `700 28px ${pal.font}`;
       ctx.fillText(site.label.slice(0, 18), x + 28, cardY + 56);
 
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '500 18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillStyle = pal.cardSub;
+      ctx.font = `500 18px ${pal.font}`;
       ctx.fillText(site.domain.slice(0, 24), x + 28, cardY + 86);
 
-      ctx.fillStyle = '#34d399';
-      ctx.font = '800 42px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillStyle = pal.timer;
+      ctx.font = `800 42px ${pal.font}`;
       ctx.fillText(formatCompactDuration(ms), x + 28, cardY + 162);
 
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '600 18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillStyle = pal.cardText;
+      ctx.font = `600 18px ${pal.font}`;
       ctx.fillText(rank ? rank.label : 'Logged Out', x + 28, cardY + 212);
     });
   }
 
-  ctx.fillStyle = '#64748b';
-  ctx.font = '500 18px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.fillStyle = pal.sub;
+  ctx.font = `500 18px ${pal.font}`;
   ctx.fillText(`Snapshot · ${new Date(now).toLocaleDateString()}`, 72, 576);
 
   const link = document.createElement('a');
@@ -527,12 +544,19 @@ function tickTimers() {
   }
 }
 
+themeSelectEl.addEventListener('change', async () => {
+  const theme = themeSelectEl.value;
+  applyTheme(theme);
+  await chrome.runtime.sendMessage({ type: 'UPDATE_SETTINGS', settings: { theme } }).catch(() => {});
+});
+
 shareCardBtn.addEventListener('click', downloadShareableStreakCard);
 celebrateBtn.addEventListener('click', launchConfetti);
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
-  if ((areaName === 'sync' || areaName === 'local') && changes.sites?.newValue) {
-    renderDashboard(changes.sites.newValue);
+  if (areaName === 'sync' || areaName === 'local') {
+    if (changes.sites?.newValue) renderDashboard(changes.sites.newValue);
+    if (changes.settings?.newValue?.theme) applyTheme(changes.settings.newValue.theme);
   }
 });
 
@@ -540,10 +564,12 @@ async function init() {
   try {
     const res = await chrome.runtime.sendMessage({ type: 'SYNC_ALL' });
     if (res?.ok) {
+      if (res.settings?.theme) applyTheme(res.settings.theme);
       renderDashboard(res.sites);
     }
   } catch {
-    const data = await chrome.storage.sync.get('sites');
+    const data = await chrome.storage.sync.get(['sites', 'settings']);
+    if (data.settings?.theme) applyTheme(data.settings.theme);
     renderDashboard(Array.isArray(data.sites) ? data.sites : []);
   }
   setInterval(tickTimers, 1000);

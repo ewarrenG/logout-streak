@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="win95">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -218,6 +218,28 @@
           </svg>
         </button>
       </div>
+
+      <section class="settings-group">
+        <h3 class="settings-heading">Theme</h3>
+        <div id="theme-picker" class="theme-grid" role="radiogroup" aria-label="Theme">
+          <button class="theme-option" type="button" data-theme-choice="win95">
+            <span class="theme-swatch swatch-win95" aria-hidden="true"></span>
+            <span>Win95</span>
+          </button>
+          <button class="theme-option" type="button" data-theme-choice="gameboy">
+            <span class="theme-swatch swatch-gameboy" aria-hidden="true"></span>
+            <span>Game Boy</span>
+          </button>
+          <button class="theme-option" type="button" data-theme-choice="crt">
+            <span class="theme-swatch swatch-crt" aria-hidden="true"></span>
+            <span>CRT</span>
+          </button>
+          <button class="theme-option" type="button" data-theme-choice="modern">
+            <span class="theme-swatch swatch-modern" aria-hidden="true"></span>
+            <span>Modern</span>
+          </button>
+        </div>
+      </section>
 
       <section class="settings-group">
         <h3 class="settings-heading">Notifications</h3>

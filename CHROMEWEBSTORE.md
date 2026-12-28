@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — Logout Streak Tracker
 
-> Last Updated: 2026-12-16
+> Last Updated: 2026-12-27
 
 ## Store Listing
 
@@ -18,7 +18,8 @@ Privacy-First Auto Detection: Checks only whether a site's authentication cookie
 Guided Auto-Detect Wizard: Sign out of any custom website once to automatically detect which cookie clears on logout—no DevTools guesswork required.
 Manual Mode Fallback: Track banking sites or apps that use localStorage/short-lived tokens with a one-click Logged In / Logged Out toggle.
 Gentle Speed-Bump Reminder: Shows a dismissible top banner when you visit a tracked site during an active streak, with a one-click option to close the tab and protect your streak.
-Full-Page Dashboard & Gamification: Earn Focus XP (with a 1.5x No-Peek bonus when you avoid visiting a site for 24h+), unlock 8 trophies, view 7-day clean-day strips, and export shareable PNG streak cards.
+Full-Page Dashboard & Gamification: Earn Focus XP (with a 1.5x No-Peek bonus when you avoid visiting a site for 24h+), unlock 8 trophies, view 7-day clean-day strips, and download shareable PNG streak cards.
+Retro OS & Game Themes: Switch anytime between Win95 (default), Game Boy, CRT Terminal, and Modern themes across the popup, full-page dashboard, on-site speed-bump banner, and exported PNG streak cards.
 Cross-Desktop Chrome Sync & Backup: Syncs your tracked sites, streak start times, goals, and preferences across your signed-in Chrome desktop browsers via Chrome Sync, plus JSON export/import.
 
 How to Use
@@ -123,7 +124,8 @@ https://github.com/ewarrenG/logout-streak
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 1.2.0 | 2026-12-16 | Initial shareable release: privacy-first cookie presence detection, Guided Auto-Detect wizard, noise-filtered cookie scanner, Last Visited tracking, Focus Level/XP/Trophies/Confetti, Speed-Bump overlay, Full-Page Dashboard + PNG Streak Card, Daily Local Digest, Chrome Sync, JSON backup. | Draft |
+| 1.3.0 | 2026-12-27 | Added 4-theme switcher (Win95 default, Game Boy, CRT Terminal, Modern) synced across popup, dashboard, speed-bump overlay, toasts, modals, and exported PNG streak cards. | Draft |
+| 1.2.0 | 2026-12-16 | Initial release: privacy-first cookie presence detection, Guided Auto-Detect wizard, noise-filtered cookie scanner, Last Visited tracking, Focus Level/XP/Trophies/Confetti, Speed-Bump overlay, Full-Page Dashboard + PNG Streak Card, Daily Local Digest, Chrome Sync, JSON backup. | Published |
 
 ## Review Notes
 
