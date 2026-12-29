@@ -7,7 +7,8 @@ const SITE_PRESETS = [
   { label: 'TikTok', domain: 'tiktok.com', cookieName: 'sessionid' },
   { label: 'YouTube', domain: 'youtube.com', cookieName: 'SID, __Secure-3PSID' },
   { label: 'Wealthfront', domain: 'wealthfront.com', cookieName: 'token' },
-  { label: 'ESPN', domain: 'espn.com', cookieName: 'ESPN-ONESITE.WEB-PROD.token, espnAuth' }
+  { label: 'ESPN', domain: 'espn.com', cookieName: 'ESPN-ONESITE.WEB-PROD.token, espnAuth' },
+  { label: 'Banking (Manual)', domain: '', cookieName: '', mode: 'manual' }
 ];
 
 const MS_PER_DAY = 86400000;
@@ -323,7 +324,7 @@ function computeGamification(sites, now) {
     const siteBest = Math.max(site.longestStreakMs || 0, activeMs);
     if (siteBest > maxStreakMs) maxStreakMs = siteBest;
 
-    // 10 XP per logged-out hour, 1.5x bonus on active No-Peek streaks (24h+ unvisited)
+    // 2 XP per logged-out hour, 1.5x bonus (3 XP/hr) on active No-Peek streaks (24h+ unvisited)
     const noPeek24 = isSiteNoPeek(site, now, MS_PER_DAY);
     if (noPeek24) hasNoPeekDay = true;
     if (isSiteNoPeek(site, now, 7 * MS_PER_DAY)) hasGhostWeek = true;
@@ -335,7 +336,7 @@ function computeGamification(sites, now) {
 
     const activeHours = activeMs / MS_PER_HOUR;
     const pastHours = pastMs / MS_PER_HOUR;
-    totalXp += Math.floor(pastHours * 10 + activeHours * (noPeek24 ? 15 : 10));
+    totalXp += Math.floor(pastHours * 2 + activeHours * (noPeek24 ? 3 : 2));
   }
 
   // Smooth progressive leveling: each level requires 100 * level XP
@@ -989,12 +990,13 @@ function renderPresetChips() {
     chip.className = 'preset-chip';
     chip.textContent = preset.label;
     chip.addEventListener('click', () => {
-      labelInput.value = preset.label;
+      labelInput.value = preset.mode === 'manual' ? 'My Bank' : preset.label;
       domainInput.value = preset.domain;
       cookieInput.value = preset.cookieName;
-      setSelectedMode('auto');
+      setSelectedMode(preset.mode || 'auto');
       hideCookiePicker();
       formErrorEl.hidden = true;
+      if (!preset.domain) domainInput.focus();
     });
     presetChipsEl.appendChild(chip);
   }

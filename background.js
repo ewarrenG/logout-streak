@@ -39,7 +39,7 @@ function withStorageLock(task) {
   return next;
 }
 
-function createDefaultSites(now) {
+function createDefaultSites() {
   return [
     {
       id: 'instagram',
@@ -65,19 +65,6 @@ function createDefaultSites(now) {
       goalDays: null,
       lastVisitedAt: null,
       mode: 'auto',
-      history: []
-    },
-    {
-      id: 'banking-template',
-      label: 'Online Banking',
-      domain: 'mybank.example.com',
-      cookieName: '',
-      isLoggedOut: true,
-      streakStart: now,
-      longestStreakMs: 0,
-      goalDays: 7,
-      lastVisitedAt: null,
-      mode: 'manual',
       history: []
     }
   ];

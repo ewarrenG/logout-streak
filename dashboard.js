@@ -143,7 +143,7 @@ function computeGamification(sites, now) {
       if (activeMs > prevMax && prevMax >= 60000) hasRecordBreak = true;
     }
 
-    totalXp += Math.floor((pastMs / MS_PER_HOUR) * 10 + (activeMs / MS_PER_HOUR) * (noPeek24 ? 15 : 10));
+    totalXp += Math.floor((pastMs / MS_PER_HOUR) * 2 + (activeMs / MS_PER_HOUR) * (noPeek24 ? 3 : 2));
   }
 
   let level = 1;

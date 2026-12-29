@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — Logout Streak Tracker
 
-> Last Updated: 2026-12-27
+> Last Updated: 2026-12-28
 
 ## Store Listing
 
@@ -124,7 +124,8 @@ https://github.com/ewarrenG/logout-streak
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 1.3.0 | 2026-12-27 | Added 4-theme switcher (Win95 default, Game Boy, CRT Terminal, Modern) synced across popup, dashboard, speed-bump overlay, toasts, modals, and exported PNG streak cards. | Draft |
+| 1.3.1 | 2026-12-28 | Removed dummy `mybank.example.com` default (moved to a 1-click "Banking (Manual)" preset) and rebalanced XP curve (2 XP/hr, 3 XP/hr No-Peek) so leveling feels earned. | Draft |
+| 1.3.0 | 2026-12-27 | Added 4-theme switcher (Win95 default, Game Boy, CRT Terminal, Modern) synced across popup, dashboard, speed-bump overlay, toasts, modals, and exported PNG streak cards. | Published |
 | 1.2.0 | 2026-12-16 | Initial release: privacy-first cookie presence detection, Guided Auto-Detect wizard, noise-filtered cookie scanner, Last Visited tracking, Focus Level/XP/Trophies/Confetti, Speed-Bump overlay, Full-Page Dashboard + PNG Streak Card, Daily Local Digest, Chrome Sync, JSON backup. | Published |
 
 ## Review Notes
