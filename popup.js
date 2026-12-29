@@ -98,19 +98,11 @@ const siteListEl = document.getElementById('site-list');
 const activeSummaryEl = document.getElementById('active-summary');
 const toastEl = document.getElementById('toast');
 
-// XP Bar & Trophies
+// XP Bar (opens Dashboard)
 const openDashboardBtn = document.getElementById('open-dashboard-btn');
 const xpLevelLabelEl = document.getElementById('xp-level-label');
 const xpPointsLabelEl = document.getElementById('xp-points-label');
 const xpFillEl = document.getElementById('xp-fill');
-const openTrophiesBtn = document.getElementById('open-trophies-btn');
-const trophyCountBadgeEl = document.getElementById('trophy-count-badge');
-const trophiesDialog = document.getElementById('trophies-dialog');
-const trophiesSubtitleEl = document.getElementById('trophies-subtitle');
-const trophiesListEl = document.getElementById('trophies-list');
-const closeTrophiesBtn = document.getElementById('close-trophies-btn');
-const doneTrophiesBtn = document.getElementById('done-trophies-btn');
-const celebrateNowBtn = document.getElementById('celebrate-now-btn');
 
 // Banners
 const detectBannerEl = document.getElementById('detect-banner');
@@ -158,6 +150,7 @@ const submitSiteBtn = document.getElementById('submit-site-btn');
 const openAddBtn = document.getElementById('open-add-btn');
 const closeSiteBtn = document.getElementById('close-site-btn');
 const cancelSiteBtn = document.getElementById('cancel-site-btn');
+const deleteSiteBtn = document.getElementById('delete-site-btn');
 
 // Settings Dialog
 const settingsDialog = document.getElementById('settings-dialog');
@@ -376,12 +369,9 @@ function computeGamification(sites, now) {
 function updateXpAndTrophiesUI(sites, now = Date.now()) {
   const g = computeGamification(sites, now);
   xpLevelLabelEl.textContent = `Lvl ${g.level} · ${g.title}`;
-  xpPointsLabelEl.textContent = `${g.xpIntoLevel} / ${g.xpForNext} XP`;
+  const trophyPart = g.unlockedIds.length > 0 ? `🏆 ${g.unlockedIds.length} · ` : '';
+  xpPointsLabelEl.textContent = `${g.xpIntoLevel}/${g.xpForNext} XP · ${trophyPart}Dashboard ↗`;
   xpFillEl.style.width = `${g.pct}%`;
-
-  const unlockedCount = g.unlockedIds.length;
-  trophyCountBadgeEl.textContent = String(unlockedCount);
-  trophyCountBadgeEl.hidden = unlockedCount === 0;
   return g;
 }
 
@@ -674,32 +664,30 @@ function renderSiteCard(site, now) {
   domainEl.title = site.domain;
   domainRow.appendChild(domainEl);
 
-  if (cookieNames.length > 0) {
-    const modeBtn = document.createElement('button');
-    modeBtn.type = 'button';
-    modeBtn.className = 'mode-chip interactive';
-    modeBtn.textContent = site.mode === 'auto' ? 'Auto' : 'Manual';
-    modeBtn.title =
-      site.mode === 'auto'
-        ? `Auto-detecting: ${cookieNames.join(', ')}. Click to switch to manual.`
-        : `Manual mode. Click to resume auto-detecting: ${cookieNames.join(', ')}.`;
-    modeBtn.addEventListener('click', () => handleToggleMode(site));
-    domainRow.appendChild(modeBtn);
-  } else {
-    const modeSpan = document.createElement('span');
-    modeSpan.className = 'mode-chip';
-    modeSpan.textContent = 'Manual';
-    modeSpan.title = 'Manual tracking mode (click Edit to set up Auto-Detect)';
-    domainRow.appendChild(modeSpan);
-  }
+  const modeSpan = document.createElement('span');
+  modeSpan.className = 'mode-chip';
+  modeSpan.textContent = site.mode === 'auto' ? 'Auto' : 'Manual';
+  domainRow.appendChild(modeSpan);
 
   meta.append(nameEl, domainRow);
+
+  const topRight = document.createElement('div');
+  topRight.className = 'card-top-right';
 
   const badge = document.createElement('span');
   badge.className = `status-badge ${site.isLoggedOut ? 'logged-out' : 'logged-in'}`;
   badge.textContent = site.isLoggedOut ? 'Logged Out' : 'Logged In';
 
-  top.append(meta, badge);
+  const editBtn = document.createElement('button');
+  editBtn.type = 'button';
+  editBtn.className = 'icon-btn edit-corner-btn';
+  editBtn.setAttribute('aria-label', `Edit ${site.label}`);
+  editBtn.title = `Edit ${site.label}`;
+  editBtn.appendChild(createEditIcon());
+  editBtn.addEventListener('click', () => openEditModal(site));
+
+  topRight.append(badge, editBtn);
+  top.append(meta, topRight);
 
   // Middle box: timer, personal best, optional goal
   const stats = document.createElement('div');
@@ -722,14 +710,24 @@ function renderSiteCard(site, now) {
     timerEl.textContent = 'Streak paused';
   }
 
+  const history = Array.isArray(site.history) ? site.history : [];
   const bestMs = Math.max(site.longestStreakMs || 0, activeMs);
-  const bestEl = document.createElement('span');
-  bestEl.className = 'streak-best';
+  const bestEl = document.createElement(history.length > 0 ? 'button' : 'span');
+  bestEl.className = history.length > 0 ? 'streak-best streak-best-btn' : 'streak-best';
   bestEl.dataset.storedBest = String(site.longestStreakMs || 0);
   if (site.isLoggedOut && typeof site.streakStart === 'number') {
     bestEl.dataset.streakStart = String(site.streakStart);
   }
-  bestEl.textContent = formatBestDuration(bestMs);
+  bestEl.textContent = formatBestDuration(bestMs) + (history.length > 0 ? ' ▾' : '');
+  if (history.length > 0) {
+    bestEl.type = 'button';
+    bestEl.title = `Toggle streak history (${history.length})`;
+    bestEl.addEventListener('click', () => {
+      if (expandedHistoryIds.has(site.id)) expandedHistoryIds.delete(site.id);
+      else expandedHistoryIds.add(site.id);
+      renderSites(currentSites);
+    });
+  }
 
   primaryRow.append(timerEl, bestEl);
   stats.appendChild(primaryRow);
@@ -800,57 +798,21 @@ function renderSiteCard(site, now) {
     stats.appendChild(goalBlock);
   }
 
-  // Bottom actions
-  const actions = document.createElement('div');
-  actions.className = 'card-actions';
+  card.append(top, stats);
 
-  const toggleBtn = document.createElement('button');
-  toggleBtn.type = 'button';
-  toggleBtn.className = 'btn btn-toggle';
-  toggleBtn.textContent = site.isLoggedOut ? 'Mark Logged In' : 'Mark Logged Out';
-  toggleBtn.addEventListener('click', () => handleToggleSite(site.id));
-  actions.appendChild(toggleBtn);
+  // Only show manual toggle button on Manual-mode cards (Auto sites update automatically)
+  if (site.mode !== 'auto') {
+    const actions = document.createElement('div');
+    actions.className = 'card-actions';
 
-  const history = Array.isArray(site.history) ? site.history : [];
-  if (history.length > 0) {
-    const isExpanded = expandedHistoryIds.has(site.id);
-    const historyBtn = document.createElement('button');
-    historyBtn.type = 'button';
-    historyBtn.className = `icon-btn ${isExpanded ? 'active' : ''}`;
-    historyBtn.setAttribute('aria-label', `Toggle streak history for ${site.label}`);
-    historyBtn.setAttribute('aria-expanded', String(isExpanded));
-    historyBtn.title = `Streak history (${history.length})`;
-    historyBtn.appendChild(createHistoryIcon());
-    historyBtn.addEventListener('click', () => {
-      if (expandedHistoryIds.has(site.id)) {
-        expandedHistoryIds.delete(site.id);
-      } else {
-        expandedHistoryIds.add(site.id);
-      }
-      renderSites(currentSites);
-    });
-    actions.appendChild(historyBtn);
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'btn btn-toggle';
+    toggleBtn.textContent = site.isLoggedOut ? 'Mark Logged In' : 'Mark Logged Out';
+    toggleBtn.addEventListener('click', () => handleToggleSite(site.id));
+    actions.appendChild(toggleBtn);
+    card.appendChild(actions);
   }
-
-  const editBtn = document.createElement('button');
-  editBtn.type = 'button';
-  editBtn.className = 'icon-btn';
-  editBtn.setAttribute('aria-label', `Edit ${site.label}`);
-  editBtn.title = `Edit ${site.label}`;
-  editBtn.appendChild(createEditIcon());
-  editBtn.addEventListener('click', () => openEditModal(site));
-  actions.appendChild(editBtn);
-
-  const deleteBtn = document.createElement('button');
-  deleteBtn.type = 'button';
-  deleteBtn.className = 'icon-btn danger';
-  deleteBtn.setAttribute('aria-label', `Remove ${site.label}`);
-  deleteBtn.title = `Remove ${site.label}`;
-  deleteBtn.appendChild(createDeleteIcon());
-  deleteBtn.addEventListener('click', () => handleDeleteSite(site));
-  actions.appendChild(deleteBtn);
-
-  card.append(top, stats, actions);
 
   if (history.length > 0 && expandedHistoryIds.has(site.id)) {
     const drawer = document.createElement('div');
@@ -935,7 +897,8 @@ function tickLiveTimers() {
     const storedBest = Number(el.dataset.storedBest || 0);
     if (!Number.isNaN(start)) {
       const currentMs = Math.max(0, now - start);
-      el.textContent = formatBestDuration(Math.max(storedBest, currentMs));
+      const suffix = el.classList.contains('streak-best-btn') ? ' ▾' : '';
+      el.textContent = formatBestDuration(Math.max(storedBest, currentMs)) + suffix;
     }
   }
 
@@ -1300,6 +1263,7 @@ function openAddModal({ presetMode = 'auto', presetLoggedOut = false } = {}) {
   formErrorEl.hidden = true;
   modalTitleEl.textContent = 'Add Site';
   submitSiteBtn.textContent = 'Add Site';
+  deleteSiteBtn.hidden = true;
   quickFillSectionEl.hidden = false;
   setSelectedMode(presetMode);
   setInitialLoggedOut(presetLoggedOut);
@@ -1314,6 +1278,7 @@ function openEditModal(site) {
   formErrorEl.hidden = true;
   modalTitleEl.textContent = 'Edit Site';
   submitSiteBtn.textContent = 'Save Changes';
+  deleteSiteBtn.hidden = false;
   quickFillSectionEl.hidden = true;
 
   labelInput.value = site.label || '';
@@ -1529,6 +1494,13 @@ async function handleImportFile(event) {
 openAddBtn.addEventListener('click', () => openAddModal());
 closeSiteBtn.addEventListener('click', closeSiteModal);
 cancelSiteBtn.addEventListener('click', closeSiteModal);
+deleteSiteBtn.addEventListener('click', async () => {
+  if (!editingSiteId) return;
+  const target = currentSites.find((s) => s.id === editingSiteId);
+  if (!target) return;
+  closeSiteModal();
+  await handleDeleteSite(target);
+});
 useCurrentTabBtn.addEventListener('click', handleUseCurrentTab);
 
 modeAutoBtn.addEventListener('click', () => setSelectedMode('auto'));
@@ -1599,14 +1571,6 @@ testDigestBtn.addEventListener('click', handleTestDigest);
 exportBackupBtn.addEventListener('click', handleExportBackup);
 importBackupBtn.addEventListener('click', () => importFileInput.click());
 importFileInput.addEventListener('change', handleImportFile);
-
-openTrophiesBtn.addEventListener('click', openTrophiesModal);
-closeTrophiesBtn.addEventListener('click', () => trophiesDialog.close());
-doneTrophiesBtn.addEventListener('click', () => trophiesDialog.close());
-celebrateNowBtn.addEventListener('click', launchConfetti);
-trophiesDialog.addEventListener('click', (event) => {
-  if (event.target === trophiesDialog) trophiesDialog.close();
-});
 
 settingsDialog.addEventListener('click', (event) => {
   if (event.target === settingsDialog) closeSettingsModal();

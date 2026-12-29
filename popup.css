@@ -281,14 +281,24 @@ body {
   line-height: 1;
 }
 
-/* XP & Level Bar */
+/* XP & Level Bar (clickable to open Dashboard) */
 .xp-bar-section {
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  border: none;
   padding: 8px 14px 9px;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 5px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.xp-bar-section:hover {
+  background: var(--surface-hover);
 }
 
 .xp-bar-meta {
@@ -507,6 +517,23 @@ body {
   gap: 8px;
 }
 
+.card-top-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.edit-corner-btn {
+  width: 24px;
+  height: 24px;
+  opacity: 0.65;
+}
+
+.edit-corner-btn:hover {
+  opacity: 1;
+}
+
 .site-meta {
   min-width: 0;
 }
@@ -628,6 +655,19 @@ body {
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.streak-best-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.streak-best-btn:hover {
+  color: var(--text);
+  text-decoration: underline;
 }
 
 .last-visited {
@@ -994,6 +1034,27 @@ body {
   justify-content: flex-end;
   gap: 8px;
   margin-top: 2px;
+}
+
+.modal-actions-split {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-actions-right {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.btn-danger-ghost {
+  background: transparent;
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+.btn-danger-ghost:hover {
+  background: var(--danger-bg);
 }
 
 /* Settings Modal */

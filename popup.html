@@ -24,51 +24,32 @@
       </div>
     </div>
     <div class="header-actions">
-      <button id="open-dashboard-btn" class="icon-btn" type="button" aria-label="Open full dashboard" title="Open Full Dashboard">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="3" width="7" height="7" rx="1"/>
-          <rect x="14" y="3" width="7" height="7" rx="1"/>
-          <rect x="14" y="14" width="7" height="7" rx="1"/>
-          <rect x="3" y="14" width="7" height="7" rx="1"/>
-        </svg>
-      </button>
-      <button id="open-trophies-btn" class="icon-btn trophy-btn" type="button" aria-label="Trophies and achievements" title="Trophies">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
-          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
-          <path d="M4 22h16"/>
-          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
-          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
-          <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
-        </svg>
-        <span id="trophy-count-badge" class="trophy-count" hidden>0</span>
-      </button>
-      <button id="open-settings-btn" class="icon-btn" type="button" aria-label="Settings and backup" title="Settings &amp; Backup">
+      <button id="open-settings-btn" class="icon-btn" type="button" aria-label="Settings and backup" title="Settings &amp; Theme">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3"/>
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
         </svg>
       </button>
       <button id="open-add-btn" class="btn btn-primary" type="button">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
           <line x1="12" y1="5" x2="12" y2="19"/>
           <line x1="5" y1="12" x2="19" y2="12"/>
         </svg>
-        <span>Add Site</span>
+        <span>Add</span>
       </button>
     </div>
   </header>
 
-  <!-- Focus Level & XP Bar -->
-  <section id="xp-bar-section" class="xp-bar-section">
+  <!-- Clickable Focus Level & XP Bar -> Opens Full Dashboard -->
+  <button id="open-dashboard-btn" class="xp-bar-section" type="button" title="Open Full Dashboard &amp; Trophies">
     <div class="xp-bar-meta">
       <span id="xp-level-label" class="xp-level-label">Lvl 1 &middot; Apprentice</span>
-      <span id="xp-points-label" class="xp-points-label">0 / 100 XP</span>
+      <span id="xp-points-label" class="xp-points-label">0 / 100 XP &middot; Dashboard &#8599;</span>
     </div>
     <div class="xp-track">
       <div id="xp-fill" class="xp-fill" style="width: 0%"></div>
     </div>
-  </section>
+  </button>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
@@ -199,9 +180,12 @@
 
       <p id="form-error" class="form-error" role="alert" hidden></p>
 
-      <div class="modal-actions">
-        <button id="cancel-site-btn" class="btn btn-secondary" type="button">Cancel</button>
-        <button id="submit-site-btn" class="btn btn-primary" type="submit">Add Site</button>
+      <div class="modal-actions modal-actions-split">
+        <button id="delete-site-btn" class="btn btn-danger-ghost" type="button" hidden>Delete</button>
+        <div class="modal-actions-right">
+          <button id="cancel-site-btn" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="submit-site-btn" class="btn btn-primary" type="submit">Add Site</button>
+        </div>
       </div>
     </form>
   </dialog>
